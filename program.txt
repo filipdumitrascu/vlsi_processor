@@ -1,0 +1,16 @@
+// Pseudocod              // ASM                    // Opcode   // Hex
+
+start:
+a = 1;                    // LDA value 1             // 0010     // 21
+b = a;                    // MOV B, A                // 0011     // 30
+
+loop:
+a = 10;                   // LDA value 10            // 0010     // 2A
+if (carry) goto data_a;   // JC [A]                  // 1101     // DA
+c = a + b;                // ADD                     // 1010     // A0
+a = c;                    // MOV A, C                // 0110     // 60
+goto loop;                // JMP [3]                 // 1100     // C3
+
+end:
+a = mem[F];               // LDA [F]                 // 0001     // 1F
+print(a);                 // MOV OUT, A              // 0111     // 70
