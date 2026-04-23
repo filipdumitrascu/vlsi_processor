@@ -1,16 +1,23 @@
-// Pseudocod              // ASM                    // Opcode   // Hex
-
+// Pseudocod                          // ASM              // Opcode   // Hex      // Address
 start:
-a = 1;                    // LDA value 1             // 0010     // 21
-b = a;                    // MOV B, A                // 0011     // 30
+a = 6;                                // LDA value 6       // 0010     // 26      // 0
+b = a;                                // MOV B, A          // 0011     // 30      // 1
+a = 3;                                // LDA value 3       // 0010     // 23      // 2
+c = a + b;                            // ADD               // 1010     // A0      // 3
+a = c;                                // MOV A, C          // 0110     // 60      // 4
+b = a;                                // MOV B, A          // 0011     // 30      // 5
+a = 7;                                // LDA value 7       // 0010     // 27      // 6
+c = a - b;                            // SUB               // 1011     // B0      // 7
+if (carry) goto result_smaller;       // JC [C]            // 1101     // DC      // 8
 
-loop:
-a = 10;                   // LDA value 10            // 0010     // 2A
-if (carry) goto data_a;   // JC [A]                  // 1101     // DA
-c = a + b;                // ADD                     // 1010     // A0
-a = c;                    // MOV A, C                // 0110     // 60
-goto loop;                // JMP [3]                 // 1100     // C3
+result_bigger:
+a = 4;                                // LDA value 4       // 0010     // 24      // 9
+print(a);                             // MOV OUT, A        // 0111     // 70      // A
+return                                // NOP               // 0000     // 00      // B
 
-end:
-a = mem[F];               // LDA [F]                 // 0001     // 1F
-print(a);                 // MOV OUT, A              // 0111     // 70
+result_smaller:
+a = 3;                                // LDA value 3       // 0010     // 23      // C
+print(a);                             // MOV OUT, A        // 0111     // 70      // D
+                                      // NOP               // 0000     // 00      // E
+                                      // 00
+                                      // 00

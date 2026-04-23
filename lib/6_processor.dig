@@ -17,6 +17,10 @@
       </romList>
     </entry>
     <entry>
+      <string>recoverFromOscillation</string>
+      <boolean>true</boolean>
+    </entry>
+    <entry>
       <string>Width</string>
       <int>5</int>
     </entry>
@@ -50,7 +54,7 @@
         </entry>
         <entry>
           <string>Frequency</string>
-          <int>10</int>
+          <int>2</int>
         </entry>
       </elementAttributes>
       <pos x="2600" y="-500"/>
@@ -1143,12 +1147,12 @@
       <p2 x="2720" y="-900"/>
     </wire>
     <wire>
-      <p1 x="3080" y="-900"/>
-      <p2 x="3100" y="-900"/>
-    </wire>
-    <wire>
       <p1 x="2920" y="-900"/>
       <p2 x="2980" y="-900"/>
+    </wire>
+    <wire>
+      <p1 x="3080" y="-900"/>
+      <p2 x="3100" y="-900"/>
     </wire>
     <wire>
       <p1 x="3100" y="-900"/>
