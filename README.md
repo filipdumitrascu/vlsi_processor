@@ -1,60 +1,55 @@
-# 8-bit processor in VLSI
-### Contributor: Dumitrascu Filip-Teodor
+# vlsi_processor
 
-## 0. Logic Gates
-## 1. Combinational logic circuits
-## 2. Sequential logic circuits
-## 3. Scaling
-## 4. RAM + ROM
-## 5. Control Unit and PC
-## 6. Final processor
+An **8-bit microprogrammed processor** designed from logic gates up in
+[Digital](https://github.com/hneemann/Digital): every block, from a 1-bit full adder to the
+control unit, is its own circuit built only from the blocks below it.
 
+## Design levels
 
-## File structure
-6_processor.dig
-- 2_reg1bit_clk_en.dig
-    - 0_and2.dig
-    - 2_reg1bit.dig
-- 2_reg8bit.dig
-    - 2_reg1bit_clk_en.dig
-- 3_alu_8bit.dig
-    - 3_noter8.dig
-        - 0_xor2.dig
-    - 3_full_adder8.dig
-        - 1_full_adder1.dig
-            - 0_xor2.dig
-            - 0_and2.dig
-- 3_mux8to1_8bit.dig
-    - 3_mux2to1_8bit.dig
-        - 1_mux2to1_1bit.dig
-- 5_control_unit.dig
-    - 4_rom.dig
-    - 5_counter_3bit.dig
-        - 0_xor2.dig
-        - 0_and2.dig
-        - 0_not.dig
-        - 2_flipflop.dig
-            - 0_not.dig
-            - 2_reg1bit_clk_en.dig
-- 5_counter_8bit_load.dig (for Program Counter)
-    - 0_xor2.dig
-    - 0_and2.dig
-    - 0_not.dig
-    - 0_or2.dig
-    - 1_mux2to1_1bit.dig
-    - 2_flipflop.dig
-- 4_ram.dig
+The file names are numbered by level: each level uses only the circuits of the levels before it.
 
+| Level | Circuits | Role |
+|---|---|---|
+| 0. Logic gates | `and2`, `or2`, `not`, `xor2`, `nand2`, `nor2`, `xnor2` | the base of everything else |
+| 1. Combinational | 1-bit full adder, 2-to-1 and 8-to-1 multiplexers, 2-to-4 decoder | arithmetic and selection on single bits |
+| 2. Sequential | flip-flop, 1-bit register with clock enable, 8-bit register | storage |
+| 3. Scaling to 8 bits | 8-bit adder, 8-bit inverter, **8-bit ALU** (add, subtract, carry out), 8-bit multiplexers | the datapath |
+| 4. Memory | **RAM**, **ROM**, 4-to-16 decoder, 16-to-1 multiplexer | program and microcode storage |
+| 5. Control | 3-bit counter for micro-steps, **control unit** (counter + microcode ROM), 8-bit loadable counter used as the **program counter** | sequencing |
+| 6. Processor | `6_processor.dig` | everything wired together |
 
-Aditional files (for theory questions):
-- 4_custom_ram.dig
-    - 4_dec4x16.dig
-        - 1_dec2x4.dig
-        - 0_and2.dig
-    - 4_mux16to1_8bit.dig
-        - 4_mux4to1_8bit.dig
-            - 3_mux2to1_8bit.dig
-- 0_nand2.dig
-- 0_nor2.dig
-- 0_xnor2.dig
-- 1_mux8to1_1bit.dig
+## How it executes an instruction
+
+An instruction is one byte: a **4-bit opcode** and a **4-bit operand**. The control unit is
+**microprogrammed**: a 3-bit counter steps through the micro-instructions of the current opcode,
+and the control ROM (`mem/control_rom.hex`, documented in `mem/rom_microinstructions.xlsx`) gives
+the control signals for each step: which register loads, what the ALU does, whether the program
+counter advances or jumps.
+
+| Opcode | Instruction | Effect |
+|---|---|---|
+| `0000` | `NOP` | nothing |
+| `0010` | `LDA value` | A = value |
+| `0011` | `MOV B, A` | B = A |
+| `0110` | `MOV A, C` | A = C |
+| `0111` | `MOV OUT, A` | show A on the output |
+| `1010` | `ADD` | C = A + B |
+| `1011` | `SUB` | C = A − B |
+| `1101` | `JC addr` | jump if the carry flag is set |
+
+## Example program
+
+`program.txt` holds a program, with its pseudocode, assembly and hex encoding, which compares two
+results and prints one value or another depending on the carry flag:
+
+```
+a = 6; b = a; a = 3; c = a + b;     // c = 9
+a = c; b = a; a = 7; c = a - b;     // c = 7 - 9
+if (carry) goto result_smaller;     // JC: jump on the carry flag of the subtraction
+print(4) or print(3)                // MOV OUT, A
+```
+
+## Run
+
+Open `lib/6_processor.dig` in Digital (Java), load the microcode `mem/control_rom.hex` into the
+control ROM and a program, such as `mem/control_ram.hex`, into the RAM, then start the clock.
